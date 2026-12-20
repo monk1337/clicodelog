@@ -160,7 +160,11 @@ def sync_data(source_id: str | None = None, silent: bool = False,
     with sync_lock:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         log.info("Syncing %s from %s", source_config["name"], source_dir)
-        _additive_copy(source_dir, dest_dir, stats)
+        if source_id == "rovo":
+            from .parsers.rovo import sync_rovo
+            sync_rovo(source_dir, dest_dir, stats)
+        else:
+            _additive_copy(source_dir, dest_dir, stats)
 
     last_sync_time[source_id] = datetime.now()
 

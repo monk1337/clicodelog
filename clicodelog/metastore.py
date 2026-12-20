@@ -164,6 +164,10 @@ def session_files(source_id: str, data_dir: Path):
                 if project_dir.is_dir():
                     for f in project_dir.rglob("*.jsonl"):
                         yield f, project_dir
+        elif source_id == "rovo":
+            for f in data_dir.glob("*.jsonl"):
+                if not f.is_symlink() and f.is_file():
+                    yield f, None
         elif source_id == "codex":
             for f in data_dir.rglob("*.jsonl"):
                 yield f, None
@@ -199,7 +203,7 @@ def _row_for(source_id: str, f: Path, project_dir) -> tuple | None:
                 parent = f.relative_to(project_dir).parts[0]
             except ValueError:
                 parent = f.parent.name
-    elif source_id == "codex":
+    elif source_id in ("codex", "rovo"):
         cwd = info["cwd"]
         if not cwd:
             return None

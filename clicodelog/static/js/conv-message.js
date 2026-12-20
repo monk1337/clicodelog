@@ -8,7 +8,7 @@
 var LONG_MESSAGE_CHARS = 12000;   // longer pasted text renders truncated until asked
 var MAX_HIGHLIGHT_BYTES = 50000;
 
-var ASSISTANT_NAMES = { 'claude-code': 'Claude', 'codex': 'Codex', 'gemini': 'Gemini' };
+var ASSISTANT_NAMES = { 'claude-code': 'Claude', 'codex': 'Codex', 'gemini': 'Gemini', 'rovo': 'Rovo' };
 
 function formatTokens(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';

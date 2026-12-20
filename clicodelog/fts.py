@@ -22,10 +22,12 @@ import json
 import sqlite3
 import threading
 import time
+from functools import partial
 from pathlib import Path
 
 from .config import APP_DATA_DIR, DATA_DIR, SOURCES
 from .logging_setup import get_logger
+from .parsers.rovo import extract_rovo
 from .search_index import session_files
 from .storage import has_free_space
 
@@ -251,7 +253,8 @@ def _extract_gemini(entry: dict):
         yield from one(entry)
 
 
-_EXTRACT = {"claude-code": _extract_claude, "codex": _extract_codex, "gemini": _extract_gemini}
+_EXTRACT = {"claude-code": _extract_claude, "codex": _extract_codex,
+            "gemini": _extract_gemini, "rovo": partial(extract_rovo, text_cap=TEXT_CAP)}
 
 
 # --------------------------------------------------------------------- build
@@ -269,7 +272,8 @@ def _index_file(conn, path: Path, source_id: str, project_id: str, project_name:
         fid = row["id"]
         if row["size"] == st.st_size and row["mtime"] == st.st_mtime:
             return 0                                        # unchanged
-        if st.st_size > row["size"] and row["indexed_bytes"]:
+        # Rovo replaces its entire snapshot, even when the new version is larger.
+        if source_id != "rovo" and st.st_size > row["size"] and row["indexed_bytes"]:
             start_offset = row["indexed_bytes"]             # append-only fast path
         else:
             conn.execute("DELETE FROM messages WHERE file_id=?", (fid,))

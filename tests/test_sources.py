@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from clicodelog import metastore, search_index, sessions
+from clicodelog import config, metastore, search_index, sessions
 from clicodelog.scan import scan_session
 
 CLAUDE_LINES = [
@@ -64,12 +64,18 @@ def _write_jsonl(path, records):
 
 @pytest.fixture
 def fake_data(tmp_path, monkeypatch):
-    """A data dir laid out like the real backup, for all three sources."""
+    """A data dir laid out like the real backup, for all sources."""
     root = tmp_path / "data"
     _write_jsonl(root / "claude-code" / "-Users-x-my-app" / "sess-1.jsonl", CLAUDE_LINES)
     _write_jsonl(root / "codex" / "2026" / "08" / "rollout-1.jsonl", CODEX_LINES)
     _write_jsonl(root / "gemini" / "my_app" / "chats" / "session-2026-08-01.jsonl",
                  GEMINI_LINES)
+
+    _write_jsonl(root / "rovo" / "32b98e90-4010-4754-a482-b3cda1eb024f.jsonl", [
+        {"cwd": "/project/my_app", "messages": [{"role": "user", "content": "fix tests"}]},
+    ])
+    monkeypatch.setitem(config.SOURCES, "rovo", {
+        "name": "Rovo CLI", "source_dir": tmp_path / "src", "data_subdir": "rovo"})
 
     monkeypatch.setattr("clicodelog.config.DATA_DIR", root)
     monkeypatch.setattr("clicodelog.metastore.DATA_DIR", root)
@@ -88,7 +94,7 @@ def fake_data(tmp_path, monkeypatch):
         del metastore._local.conn
 
 
-@pytest.mark.parametrize("source_id", ["claude-code", "codex", "gemini"])
+@pytest.mark.parametrize("source_id", ["claude-code", "codex", "gemini", "rovo"])
 def test_source_yields_at_least_one_session(fake_data, source_id):
     """The contract every source must meet, and the one Gemini silently broke."""
     result = search_index.refresh_index(source_id)

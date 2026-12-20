@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 PACKAGE_DIR = Path(__file__).parent
@@ -25,3 +26,13 @@ SOURCES = {
         "data_subdir": "gemini",
     },
 }
+
+
+# Rovo snapshots can include injected workplace context. Only import on request.
+_rovo_dir = os.environ.get("CLICODELOG_ROVO_DIR")
+if _rovo_dir and Path(_rovo_dir).is_absolute():
+    SOURCES["rovo"] = {
+        "name": "Rovo CLI",
+        "source_dir": Path(_rovo_dir),
+        "data_subdir": "rovo",
+    }

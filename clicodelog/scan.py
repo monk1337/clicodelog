@@ -294,6 +294,13 @@ def scan_session(path: Path, source_id: str) -> dict | None:
                         _read_claude(entry, state)
                     elif source_id == "codex":
                         _read_codex(entry, state)
+                    elif source_id == "rovo":
+                        state["cwd"] = entry.get("cwd")
+                        for msg in entry.get("messages", []):
+                            if msg.get("role") == "user" and not state["first_user_message"]:
+                                state["first_user_message"] = msg.get("content", "")[:SUMMARY_CHARS]
+                            state["message_count"] += 1
+                            _note_time(state, msg.get("timestamp"))
                     else:
                         _read_gemini_line(entry, state, header)
                 except (AttributeError, TypeError):

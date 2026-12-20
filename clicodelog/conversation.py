@@ -14,7 +14,7 @@ from pathlib import Path
 from .config import DATA_DIR, SOURCES
 from .logging_setup import get_logger
 from .parsers import (parse_claude_conversation, parse_codex_conversation,
-                      parse_gemini_conversation)
+                      parse_gemini_conversation, parse_rovo_conversation)
 from .utils import decode_path_id, is_safe_id, safe_child
 
 log = get_logger(__name__)
@@ -73,6 +73,20 @@ def _find_session_file(data_dir: Path, project_id: str, session_id: str, source_
             return f
         for f in project_dir.rglob(f"{session_id}.jsonl"):
             return f
+        return None
+
+    if source_id == "rovo":
+        from . import search_index as _idx
+        from .scan import scan_session
+        from .utils import encode_path_id
+        path = safe_child(data_dir, f"{session_id}.jsonl")
+        if not path or path.is_symlink() or not path.is_file():
+            return None
+        if _idx.is_ready(source_id):
+            return path if _idx.entry_for_session(source_id, project_id, session_id) else None
+        info = scan_session(path, source_id)
+        if info and encode_path_id(info["cwd"]) == project_id:
+            return path
         return None
 
     if source_id == "codex":
@@ -173,6 +187,8 @@ def get_conversation(project_id: str, session_id: str, source_id: str,
                 conv = parse_claude_conversation(session_file, session_id)
             elif source_id == "codex":
                 conv = parse_codex_conversation(session_file, session_id)
+            elif source_id == "rovo":
+                conv = parse_rovo_conversation(session_file, session_id)
             else:
                 conv = parse_gemini_conversation(session_file, session_id)
         except Exception:

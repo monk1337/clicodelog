@@ -263,6 +263,7 @@ python -m clicodelog.cli
 | **Claude Code** | `~/.claude/projects/` | ✅ Supported |
 | **OpenAI Codex** | `~/.codex/sessions/` | ✅ Supported |
 | **Gemini CLI** | `~/.gemini/tmp/` | ✅ Supported |
+| **Atlassian Rovo CLI** | `~/.rovo/sessions/` | Opt-in chat history |
 
 ### Claude Code
 
@@ -283,6 +284,27 @@ python -m clicodelog.cli
 - Groups sessions by project folder
 - Displays messages, thoughts (thinking), and tool calls
 - Shows token usage (input, output, cached)
+
+### Atlassian Rovo CLI
+
+To enable Rovo for a run, set `CLICODELOG_ROVO_DIR` to the absolute path of your
+[sessions directory](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta).
+For example, on macOS or Linux run
+
+```sh
+CLICODELOG_ROVO_DIR="$HOME/.rovo/sessions" clicodelog
+```
+
+Sync reads UUID folders with [paired session files](https://support.atlassian.com/rovo/docs/manage-sessions-in-rovo-dev-cli/).
+It skips missing or inconsistent pairs, links, and files larger than 256 KiB for
+`metadata.json` or 32 MiB for `session_context.json`.
+
+The backup and raw export contain the workspace path, message IDs, timestamps,
+typed prompts matched against the prompt list, and assistant text. Attachments,
+tool records, system prompts and reasoning are excluded. Chat text itself can
+still contain sensitive information. Unsetting the variable stops future Rovo
+imports. Existing backups and search indexes remain on disk. This integration
+supports browsing, search and export only.
 
 ---
 
@@ -311,6 +333,8 @@ python -m clicodelog.cli
 │           ├── 16/
 │           │   └── rollout-xxx.jsonl
 │           └── 17/
+├── rovo/                 # Optional filtered Rovo chat history
+│   └── {session-id}.jsonl
 └── gemini/               # Gemini CLI backup
     ├── {project-1}/
     │   └── chats/
@@ -367,7 +391,7 @@ clicodelog/
 ├── window.py           # Windowed reads of huge sessions
 ├── conversation.py     # Conversation loading + pagination
 ├── storage.py          # Atomic writes, disk checks
-├── parsers/            # claude.py, codex.py, gemini.py
+├── parsers/            # claude.py, codex.py, gemini.py, rovo.py
 ├── routes/             # projects, search, export, sync, sources, stats
 ├── static/             # Vanilla JS + CSS (no build step; bundled at request time)
 └── templates/          # index.html, view.html and shared partials
@@ -392,7 +416,7 @@ clicodelog/
 | `/api/projects/<id>/sessions/<id>?source=&limit=&offset=&tail=&around_uuid=` | GET | Fetch a window of a session: from an offset, the end, or centred on a message |
 | `/api/projects/<id>/sessions/<id>/subagents?source=` | GET | List sub-agent sessions |
 | `/api/projects/<id>/sessions/<id>/export?fmt=txt\|md` | GET | Export as text or Markdown |
-| `/api/projects/<id>/sessions/<id>/export-raw` | GET | Stream the exact source file |
+| `/api/projects/<id>/sessions/<id>/export-raw` | GET | Stream the local backup (filtered chat for Rovo) |
 | `/api/search?q=&source=&project=&role=&after=&before=` | GET | Search titles and message bodies |
 | `/api/search/status?source=` | GET | Full-text index state and size estimate |
 | `/api/search/build?source=&tool_cap=` | POST | Build the full-text index |

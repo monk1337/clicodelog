@@ -119,12 +119,12 @@ def _scan_project(project_id: str, source_id: str) -> list:
         if not project_dir.is_dir():
             return []
         files = list(project_dir.glob("*.jsonl"))
-    elif source_id == "codex":
+    elif source_id in ("codex", "rovo"):
         try:
             target = decode_path_id(project_id)
         except Exception:
             return []
-        for f in data_dir.rglob("*.jsonl"):
+        for f, _ in _idx.session_files(source_id, data_dir):
             info = scan_session(f, source_id)
             if info and info["cwd"] == target:
                 files.append(f)

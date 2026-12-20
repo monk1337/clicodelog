@@ -47,8 +47,7 @@ def _project_label(project_id: str, source_id: str, conv: dict) -> str:
 
 @router.get("/api/projects/{project_id}/sessions/{session_id}/export-raw")
 def api_export_raw(project_id: str, session_id: str, source: Optional[str] = None):
-    """Download the exact source file verbatim — the complete, nothing-omitted
-    record (tool inputs, tool outputs, thinking, usage, uuids, everything)."""
+    """Download the local backup verbatim. For Rovo, this is filtered chat."""
     if not (is_safe_id(project_id) and is_safe_id(session_id)):
         return JSONResponse({"error": "Invalid id"}, status_code=400)
     source_id = source or _sync.current_source

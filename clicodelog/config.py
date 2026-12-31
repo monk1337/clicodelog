@@ -25,3 +25,13 @@ SOURCES = {
         "data_subdir": "gemini",
     },
 }
+
+# These sources store one message per line under <project>/<session>.jsonl.
+PROJECT_LOGS = ("claude-code", "hexagon")
+HEXAGON_IMPORTS = APP_DATA_DIR / "imports" / "hexagon"
+if HEXAGON_IMPORTS.is_dir() or (DATA_DIR / "hexagon").is_dir():
+    SOURCES["hexagon"] = {
+        "name": "Hexagon",
+        "source_dir": HEXAGON_IMPORTS,
+        "data_subdir": "hexagon",
+    }

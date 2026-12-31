@@ -421,6 +421,29 @@ services, no database to install.
 
 ---
 
+## Import a Hexagon turn
+
+If a coding job ran on another machine, you can still keep the question
+and final reply alongside your local sessions. Install the Python wheel
+from [Hexagon SDK v0.2.0](https://github.com/NexusFox88/Hexagon/releases/tag/sdk-v0.2.0)
+in the same environment as clicodelog. With the local control plane running,
+pick a completed run and use its ID.
+
+```sh
+python -m clicodelog.import_hexagon RUN_ID
+clicodelog
+```
+
+Restart clicodelog if it was already running. Select **Hexagon** and
+look under the session ID. Each run gets its own entry. Repeating the
+command for the same turn leaves the original file in place.
+
+This saves the prompt and reply as plain text under
+`~/.clicodelog/imports/hexagon`. They can contain sensitive information.
+The normal backup and search indexes retain their own copies. The importer
+skips tool payloads, artifacts and routing metadata. Only the import command
+contacts Hexagon.
+
 ## Adding New Sources
 
 To add support for another CLI-based AI tool, start with `config.py`:

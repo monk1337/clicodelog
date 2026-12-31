@@ -15,6 +15,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from .config import PROJECT_LOGS
 from .logging_setup import get_logger
 
 log = get_logger(__name__)
@@ -290,7 +291,7 @@ def scan_session(path: Path, source_id: str) -> dict | None:
                 if not isinstance(entry, dict):
                     continue                       # 'null' or a bare scalar
                 try:
-                    if source_id == "claude-code":
+                    if source_id in PROJECT_LOGS:
                         _read_claude(entry, state)
                     elif source_id == "codex":
                         _read_codex(entry, state)

@@ -251,7 +251,8 @@ def _extract_gemini(entry: dict):
         yield from one(entry)
 
 
-_EXTRACT = {"claude-code": _extract_claude, "codex": _extract_codex, "gemini": _extract_gemini}
+_EXTRACT = {"claude-code": _extract_claude, "hexagon": _extract_claude,
+            "codex": _extract_codex, "gemini": _extract_gemini}
 
 
 # --------------------------------------------------------------------- build

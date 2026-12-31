@@ -11,7 +11,7 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
-from .config import DATA_DIR, SOURCES
+from .config import DATA_DIR, PROJECT_LOGS, SOURCES
 from .logging_setup import get_logger
 from .parsers import (parse_claude_conversation, parse_codex_conversation,
                       parse_gemini_conversation)
@@ -60,7 +60,7 @@ def find_session_path(project_id: str, session_id: str, source_id: str):
 
 
 def _find_session_file(data_dir: Path, project_id: str, session_id: str, source_id: str):
-    if source_id == "claude-code":
+    if source_id in PROJECT_LOGS:
         project_dir = safe_child(data_dir, project_id)
         if project_dir is None or not project_dir.is_dir():
             return None
@@ -169,7 +169,7 @@ def get_conversation(project_id: str, session_id: str, source_id: str,
 
     if conv is None:
         try:
-            if source_id == "claude-code":
+            if source_id in PROJECT_LOGS:
                 conv = parse_claude_conversation(session_file, session_id)
             elif source_id == "codex":
                 conv = parse_codex_conversation(session_file, session_id)

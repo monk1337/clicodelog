@@ -10,7 +10,7 @@ held under the same (size, mtime) key.
 from pathlib import Path
 
 from . import search_index as _idx
-from .config import DATA_DIR, SOURCES
+from .config import DATA_DIR, PROJECT_LOGS, SOURCES
 from .logging_setup import get_logger
 from .scan import scan_session
 from .utils import decode_path_id, is_safe_id
@@ -114,7 +114,7 @@ def _scan_project(project_id: str, source_id: str) -> list:
     data_dir = DATA_DIR / SOURCES[source_id]["data_subdir"]
     files: list[Path] = []
 
-    if source_id == "claude-code":
+    if source_id in PROJECT_LOGS:
         project_dir = data_dir / project_id
         if not project_dir.is_dir():
             return []

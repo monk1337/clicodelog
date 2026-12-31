@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from .config import APP_DATA_DIR, DATA_DIR, SOURCES
+from .config import APP_DATA_DIR, DATA_DIR, PROJECT_LOGS, SOURCES
 from .logging_setup import get_logger
 from .scan import scan_session
 from .storage import has_free_space
@@ -159,7 +159,7 @@ def _row_to_entry(r: sqlite3.Row) -> dict:
 def session_files(source_id: str, data_dir: Path):
     """Yield (file, project_dir) for every session file of a source."""
     try:
-        if source_id == "claude-code":
+        if source_id in PROJECT_LOGS:
             for project_dir in data_dir.iterdir():
                 if project_dir.is_dir():
                     for f in project_dir.rglob("*.jsonl"):
@@ -182,11 +182,12 @@ def _row_for(source_id: str, f: Path, project_dir) -> tuple | None:
         return None
 
     parent = None
-    if source_id == "claude-code":
+    if source_id in PROJECT_LOGS:
         project_id = project_dir.name
         # The directory name is a lossy hash — Claude Code collapses "/", "_"
         # and "-" all into "-" — so the recorded cwd is authoritative.
-        project_name = info["cwd"] or project_dir.name.replace("-", "/").lstrip("/")
+        project_name = (project_id if source_id == "hexagon" else
+                        info["cwd"] or project_dir.name.replace("-", "/").lstrip("/"))
         if f.parent != project_dir:
             # Sub-agent transcripts nest deeper than one level:
             #   <project>/<session-id>/subagents/agent-x.jsonl

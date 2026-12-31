@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from clicodelog import metastore, search_index, sessions
+from clicodelog import config, metastore, search_index, sessions
 from clicodelog.scan import scan_session
 
 CLAUDE_LINES = [
@@ -64,12 +64,20 @@ def _write_jsonl(path, records):
 
 @pytest.fixture
 def fake_data(tmp_path, monkeypatch):
-    """A data dir laid out like the real backup, for all three sources."""
+    """A data dir laid out like the real backup."""
     root = tmp_path / "data"
     _write_jsonl(root / "claude-code" / "-Users-x-my-app" / "sess-1.jsonl", CLAUDE_LINES)
     _write_jsonl(root / "codex" / "2026" / "08" / "rollout-1.jsonl", CODEX_LINES)
     _write_jsonl(root / "gemini" / "my_app" / "chats" / "session-2026-08-01.jsonl",
                  GEMINI_LINES)
+
+    monkeypatch.setitem(config.SOURCES, "hexagon", {
+        "source_dir": root / "imports", "data_subdir": "hexagon", "name": "Hexagon",
+    })
+    _write_jsonl(root / "hexagon" / "session-1" / "run-1.jsonl", [
+        {"type": role, "message": {"role": role, "content": [{"type": "text", "text": text}]}}
+        for role, text in [("user", "Ship it?"), ("assistant", "Checks passed.")]
+    ])
 
     monkeypatch.setattr("clicodelog.config.DATA_DIR", root)
     monkeypatch.setattr("clicodelog.metastore.DATA_DIR", root)
@@ -88,7 +96,7 @@ def fake_data(tmp_path, monkeypatch):
         del metastore._local.conn
 
 
-@pytest.mark.parametrize("source_id", ["claude-code", "codex", "gemini"])
+@pytest.mark.parametrize("source_id", ["claude-code", "codex", "gemini", "hexagon"])
 def test_source_yields_at_least_one_session(fake_data, source_id):
     """The contract every source must meet, and the one Gemini silently broke."""
     result = search_index.refresh_index(source_id)
